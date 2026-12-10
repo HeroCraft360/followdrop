@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   validation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -29,10 +29,15 @@ jobs:
           javadoc -quiet -Xdoclint:all -d /tmp/followdrop-javadoc java/FollowDropAnalysis.java
       - name: Install browser test tools (CI only)
         run: |
-          npm install --no-save --package-lock=false @playwright/test@1.56.1
-          npx playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/followdrop-browser" --no-save --package-lock=false @playwright/test@1.56.1
+          mkdir -p node_modules/@playwright
+          ln -s "$RUNNER_TEMP/followdrop-browser/node_modules/@playwright/test" node_modules/@playwright/test
+          "$RUNNER_TEMP/followdrop-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Full website regression against production build
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/followdrop-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
-          npx playwright test tests/followdrop-e2e.spec.mjs --workers=1 --reporter=line
+          "$RUNNER_TEMP/followdrop-browser/node_modules/.bin/playwright" test tests/followdrop-e2e.spec.mjs --workers=1 --reporter=line
+      - name: Production dependency security audit
+        if: always()
+        run: npm audit --omit=dev --audit-level=high
