@@ -66,3 +66,9 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+/* The root is a flex item of body. Constrain its intrinsic width on mobile. */
+#root {
+  width: 100%;
+  min-width: 0;
+}

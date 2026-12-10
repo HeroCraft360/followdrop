@@ -2,39 +2,14 @@ import { useEffect, useState } from "react";
 import JSZip from "jszip";
 import "./App.css";
 import PrivacyPolicy from "./PrivacyPolicy";
+import AdvancedAnalysis from "./components/AdvancedAnalysis.jsx";
+import { cleanUsernames, cleanXUsernames, compareFollowers, getRelationshipInsights } from "./utils/socialAnalysis.js";
 
 const STORAGE_KEY = "followdrop_snapshots";
 
 function isLikelyInstagramUsername(value) {
   const username = String(value).trim().replace("@", "");
   return /^[A-Za-z0-9._]{1,30}$/.test(username);
-}
-
-function isLikelyXUsername(value) {
-  const username = String(value).trim().replace("@", "");
-  return /^[A-Za-z0-9_]{1,15}$/.test(username);
-}
-
-function cleanUsernames(usernames) {
-  return [
-    ...new Set(
-      usernames
-        .map((name) => String(name).trim().replace("@", ""))
-        .filter(Boolean)
-        .filter(isLikelyInstagramUsername)
-    ),
-  ];
-}
-
-function cleanXUsernames(usernames) {
-  return [
-    ...new Set(
-      usernames
-        .map((name) => String(name).trim().replace("@", ""))
-        .filter(Boolean)
-        .filter(isLikelyXUsername)
-    ),
-  ];
 }
 
 function extractUsernamesFromHTML(htmlText) {
@@ -430,47 +405,6 @@ async function extractXDataFromZip(file, onProgress) {
   };
 }
 
-function compareFollowers(oldFollowers, newFollowers) {
-  const oldSet = new Set(oldFollowers.map((name) => name.toLowerCase()));
-  const newSet = new Set(newFollowers.map((name) => name.toLowerCase()));
-
-  const unfollowed = oldFollowers.filter(
-    (name) => !newSet.has(name.toLowerCase())
-  );
-
-  const newFollowersOnly = newFollowers.filter(
-    (name) => !oldSet.has(name.toLowerCase())
-  );
-
-  return {
-    unfollowed: [...new Set(unfollowed)],
-    newFollowers: [...new Set(newFollowersOnly)],
-  };
-}
-
-function getRelationshipInsights(followers, following) {
-  const followerSet = new Set(followers.map((name) => name.toLowerCase()));
-  const followingSet = new Set(following.map((name) => name.toLowerCase()));
-
-  const notFollowingYouBack = following.filter(
-    (name) => !followerSet.has(name.toLowerCase())
-  );
-
-  const youDoNotFollowBack = followers.filter(
-    (name) => !followingSet.has(name.toLowerCase())
-  );
-
-  const mutuals = followers.filter((name) =>
-    followingSet.has(name.toLowerCase())
-  );
-
-  return {
-    notFollowingYouBack: [...new Set(notFollowingYouBack)],
-    youDoNotFollowBack: [...new Set(youDoNotFollowBack)],
-    mutuals: [...new Set(mutuals)],
-  };
-}
-
 function formatDate(dateString) {
   return new Date(dateString).toLocaleString([], {
     year: "numeric",
@@ -668,7 +602,8 @@ function App() {
       if (zipResult.followers.length > 0 && zipResult.following.length > 0) {
         const insights = getRelationshipInsights(
           zipResult.followers,
-          zipResult.following
+          zipResult.following,
+          "x"
         );
 
         setXInsights(insights);
@@ -902,6 +837,9 @@ function App() {
           </a>
           <a href="#how-it-works" className="hero-secondary-link">
             See how it works
+          </a>
+          <a href="#advanced-analysis" className="hero-secondary-link">
+            Advanced insights
           </a>
         </div>
 
@@ -1558,6 +1496,14 @@ function App() {
           </div>
         )}
       </section>
+
+      <AdvancedAnalysis
+        snapshots={snapshots}
+        currentFollowers={currentFollowers}
+        currentFollowing={currentFollowing}
+        xFollowers={xFollowers}
+        xFollowing={xFollowing}
+      />
 
       <section className="faq-section">
         <div className="section-heading centered-heading">
