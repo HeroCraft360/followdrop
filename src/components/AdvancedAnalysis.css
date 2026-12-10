@@ -24,3 +24,8 @@
 .fd-analysis-error { color: #ffb4b4; padding: 10px 0; }
 .fd-analysis-snapshots { max-height: 340px; overflow-y: auto; background: #181b25; border-radius: 12px; padding: 10px 16px; }
 @media(max-width: 520px) { .fd-analysis { padding: 15px; } .fd-analysis-table th, .fd-analysis-table td { padding: 8px; } }
+
+/* Keep the advanced panel and long table content inside the page width. */
+.fd-analysis, .fd-analysis-panel, .fd-analysis-results, .fd-analysis-table-scroll { min-width: 0; max-width: 100%; }
+.fd-analysis-check { overflow-wrap: anywhere; }
+.fd-analysis-check > span { min-width: 0; }

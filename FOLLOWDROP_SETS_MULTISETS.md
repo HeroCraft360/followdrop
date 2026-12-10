@@ -1,6 +1,6 @@
 # FollowDrop — Sets/Multisets update
 
-**Status:** Review candidate for the existing React/Vite FollowDrop repository. No GitHub commit, push, deployment, or local VS Code modification has been made. The changes are packaged for review and application to the inspected repository revision.
+**Status:** Integrated into the GitHub feature/sets-multisets-analysis review branch. See pull request #1 and the FollowDrop validation workflow for build and release status. The instructions below document the original preparation package; do not run its installer again on a checkout that already contains the update. The Java program remains independently runnable.
 
 ## What is new
 
